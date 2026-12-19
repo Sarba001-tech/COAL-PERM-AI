@@ -83,7 +83,7 @@ with tab_upload:
 
     if isinstance(df_up, pd.DataFrame) and not df_up.empty:
         st.success(f"Extracted features for {len(df_up)} image(s).")
-        st.dataframe(df_up, use_container_width=True, hide_index=True)
+        st.dataframe(df_up, width="stretch", hide_index=True)
         st.download_button(
             "Download Extracted Features CSV",
             data=df_up.to_csv(index=False).encode("utf-8"),
@@ -103,7 +103,7 @@ with tab_upload:
 
     if errs:
         st.warning(f"{len(errs)} image(s) failed during extraction:")
-        st.dataframe(pd.DataFrame(errs), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(errs), width="stretch", hide_index=True)
 
 # ---------------------------------------------------------------------------
 # Tab 2: Local SSD batch processing (disabled in cloud mode)
@@ -175,7 +175,7 @@ with tab_local:
 
                 if not out_df.empty:
                     st.success(f"Extracted {len(out_df):,} row(s) and saved to `{cfg.features_path}`.")
-                    st.dataframe(out_df.head(50), use_container_width=True, hide_index=True)
+                    st.dataframe(out_df.head(50), width="stretch", hide_index=True)
                     st.download_button(
                         "Download features.csv",
                         data=out_df.to_csv(index=False).encode("utf-8"),
@@ -184,7 +184,7 @@ with tab_local:
                     )
                 if errors:
                     st.warning(f"{len(errors)} unreadable or corrupt image(s) were skipped:")
-                    st.dataframe(pd.DataFrame(errors), use_container_width=True, hide_index=True)
+                    st.dataframe(pd.DataFrame(errors), width="stretch", hide_index=True)
 
         # Show existing saved features preview
         if cfg.features_path and cfg.features_path.is_file():
@@ -193,7 +193,7 @@ with tab_local:
             try:
                 saved_df = pd.read_csv(cfg.features_path)
                 st.caption(f"{len(saved_df):,} row(s) stored at `{cfg.features_path}`.")
-                st.dataframe(saved_df.head(25), use_container_width=True, hide_index=True)
+                st.dataframe(saved_df.head(25), width="stretch", hide_index=True)
                 st.download_button(
                     "Download Saved features.csv",
                     data=Path(cfg.features_path).read_bytes(),

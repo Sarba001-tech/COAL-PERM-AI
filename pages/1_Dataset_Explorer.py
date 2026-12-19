@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from src.config import (
+    DEFAULT_LOCAL_DATA_DIR,
     DEEPROCK_SR_DOI,
     DEEPROCK_SR_NAME,
     DEEPROCK_SR_URL,
@@ -22,7 +23,7 @@ from src.data_inventory import (
     load_manifest,
     summarize_manifest,
 )
-from src.image_processing import ImageLoadError, format_bytes, load_uploaded_file
+from src.image_processing import ImageLoadError, format_bytes, load_uploaded_file, resize_max_dim
 from src.ui import (
     init_page,
     render_empty_state,
@@ -91,11 +92,12 @@ if cfg.is_cloud:
                     }
                 )
                 with cols[idx % 3]:
-                    st.image(rgb, caption=f"{meta['filename']} ({meta['width']}×{meta['height']})", use_container_width=True)
+                    preview = resize_max_dim(rgb, max_dim=cfg.max_preview_dim)
+                    st.image(preview, caption=f"{meta['filename']} ({meta['width']}×{meta['height']})", width="stretch")
             except ImageLoadError as exc:
                 st.error(str(exc))
         if rows:
-            st.dataframe(pd.DataFrame(rows), use_container_width=True)
+            st.dataframe(pd.DataFrame(rows), width="stretch")
     st.stop()
 
 # ---------------------------------------------------------------------------
@@ -104,7 +106,7 @@ if cfg.is_cloud:
 with st.expander("Local Dataset Directory & Indexing Controls", expanded=True):
     col_dir, col_limit = st.columns([3, 1])
     with col_dir:
-        default_dir = str(cfg.raw_dir) if cfg.raw_dir else r"D:\CoalPermAI_Data\DeepRock-SR"
+        default_dir = str(cfg.raw_dir) if cfg.raw_dir else str(Path(DEFAULT_LOCAL_DATA_DIR) / DEEPROCK_SR_NAME)
         dataset_dir_input = st.text_input(
             "Local dataset folder path",
             value=default_dir,
@@ -122,9 +124,9 @@ with st.expander("Local Dataset Directory & Indexing Controls", expanded=True):
 
     btn_col1, btn_col2, btn_col3 = st.columns([1.2, 1.2, 2.6])
     with btn_col1:
-        scan_clicked = st.button("Scan & Build Manifest", type="primary", use_container_width=True)
+        scan_clicked = st.button("Scan & Build Manifest", type="primary", width="stretch")
     with btn_col2:
-        if st.button("Create Data Folders", use_container_width=True):
+        if st.button("Create Data Folders", width="stretch"):
             try:
                 created = ensure_local_directories(cfg)
                 st.success(f"Verified {len(created)} local directories under {cfg.data_dir}.")
@@ -209,7 +211,7 @@ with k4:
 chart_col, stats_col = st.columns([1.15, 1])
 with chart_col:
     if summary["extension_counts"]:
-        st.plotly_chart(plot_extension_distribution(summary["extension_counts"]), use_container_width=True)
+        st.plotly_chart(plot_extension_distribution(summary["extension_counts"]), width="stretch")
 with stats_col:
     st.markdown('<div class="cp-card"><h4>Image Dimension Statistics</h4>', unsafe_allow_html=True)
     dim_rows = [
@@ -219,13 +221,13 @@ with stats_col:
         {"Metric": "Unreadable / corrupt", "Value": f"{summary['unreadable_images']:,}"},
         {"Metric": "Total archive size", "Value": format_bytes(int(summary["total_size_bytes"]))},
     ]
-    st.dataframe(pd.DataFrame(dim_rows), hide_index=True, use_container_width=True)
+    st.dataframe(pd.DataFrame(dim_rows), hide_index=True, width="stretch")
     st.download_button(
         "Download Manifest CSV",
         data=df.to_csv(index=False).encode("utf-8"),
         file_name="manifest.csv",
         mime="text/csv",
-        use_container_width=True,
+        width="stretch",
     )
     st.markdown("</div>", unsafe_allow_html=True)
 
@@ -275,7 +277,7 @@ page_df = filtered.iloc[start_idx:end_idx]
 tab_table, tab_gallery, tab_samples = st.tabs(["Manifest Table", "Thumbnail Preview", "Sample-Level Groups"])
 
 with tab_table:
-    st.dataframe(page_df, use_container_width=True, hide_index=True)
+    st.dataframe(page_df, width="stretch", hide_index=True)
 
 with tab_gallery:
     max_gallery = min(len(page_df), 12)
@@ -290,7 +292,7 @@ with tab_gallery:
                 size=(320, 320),
             )
             if thumb is not None:
-                st.image(thumb, caption=f"{row['filename']}\n({row['sample_id']})", use_container_width=True)
+                st.image(thumb, caption=f"{row['filename']}\n({row['sample_id']})", width="stretch")
             else:
                 st.warning(f"Unavailable:\n{row['filename']}")
 
@@ -308,7 +310,7 @@ with tab_samples:
     grouped["total_size"] = grouped["total_size_bytes"].apply(lambda b: format_bytes(int(b)))
     st.dataframe(
         grouped[["sample_id", "image_count", "readable_count", "total_size"]],
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 

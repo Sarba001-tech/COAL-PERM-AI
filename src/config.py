@@ -15,6 +15,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from src.logging_utils import get_logger
+
+_logger = get_logger(__name__)
+
 # ---------------------------------------------------------------------------
 # Repository paths (relative to repo root — safe in both local and cloud modes)
 # ---------------------------------------------------------------------------
@@ -104,9 +108,9 @@ def _load_dotenv_file(env_path: Path) -> None:
             value = value.strip().strip('"').strip("'")
             if key and key not in os.environ:
                 os.environ[key] = value
-    except OSError:
+    except OSError as exc:
         # Never crash startup because of an unreadable optional .env file.
-        pass
+        _logger.debug("Optional .env file could not be read (%s): %s", env_path, exc)
 
 
 def _read_streamlit_secret(key: str) -> Optional[str]:
@@ -176,6 +180,19 @@ class AppConfig:
         return self.models_dir / DEFAULT_METADATA_FILENAME
 
 
+def _detect_default_env() -> str:
+    """Safely detect cloud runtime when ``COALPERM_ENV`` is not explicitly configured.
+
+    Explicitly setting ``COALPERM_ENV`` in environment variables, ``.env``, or
+    Streamlit Secrets always overrides this fallback.
+    """
+    if os.environ.get("STREAMLIT_SHARING_MODE") or Path("/mount/src").is_dir():
+        return "cloud"
+    if os.name != "nt":
+        return "cloud"
+    return "local"
+
+
 def get_config(force_reload: bool = False) -> AppConfig:
     """Return the resolved ``AppConfig`` for the current process.
 
@@ -186,7 +203,7 @@ def get_config(force_reload: bool = False) -> AppConfig:
     _ = force_reload  # Kept for explicit caller clarity; config resolves cheaply.
     _load_dotenv_file(REPO_ROOT / ".env")
 
-    raw_env = _get_setting("COALPERM_ENV", "local").lower()
+    raw_env = _get_setting("COALPERM_ENV", _detect_default_env()).lower()
     env = raw_env if raw_env in ("local", "cloud") else "cloud"
 
     try:

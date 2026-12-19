@@ -38,6 +38,13 @@ class TestConfig(unittest.TestCase):
             cfg = get_config(force_reload=True)
             self.assertTrue(cfg.is_cloud)
 
+    def test_streamlit_sharing_mode_autodetects_cloud(self) -> None:
+        env = {"STREAMLIT_SHARING_MODE": "streamlit"}
+        with patch.dict(os.environ, env, clear=False):
+            os.environ.pop("COALPERM_ENV", None)
+            cfg = get_config(force_reload=True)
+            self.assertTrue(cfg.is_cloud)
+
     def test_canonical_schemas(self) -> None:
         self.assertEqual(
             MANIFEST_COLUMNS,

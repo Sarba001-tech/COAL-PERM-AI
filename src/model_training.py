@@ -305,6 +305,9 @@ def train_ensemble_models(
     y_test_raw = y_raw[test_idx]
     train_samples = sorted(set(groups[train_idx].tolist()))
     test_samples = sorted(set(groups[test_idx].tolist()))
+    is_leakage_free = set(train_samples).isdisjoint(set(test_samples))
+    if not is_leakage_free:
+        raise RuntimeError("Group-aware split check failed: overlapping sample_id detected across train and test.")
 
     available = get_available_models(random_state=random_state)
     if selected_model_names:
@@ -368,9 +371,11 @@ def train_ensemble_models(
     X_bg = X_train[:bg_cap]
 
     metadata: Dict[str, Any] = {
+        "feature_schema_version": "1.0",
         "model_name": best_model_name,
         "trained_at_utc": datetime.now(timezone.utc).isoformat(),
         "validation_strategy": "GroupShuffleSplit (sample/core-level grouping)",
+        "is_leakage_free": is_leakage_free,
         "test_size": float(test_size),
         "random_state": int(random_state),
         "target_column": "permeability_m2",

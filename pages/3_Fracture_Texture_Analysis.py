@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
@@ -93,21 +95,21 @@ desc = result["descriptors"]
 st.markdown("### A. Candidate Edge, Contour & Connected-Component Features")
 v1, v2, v3 = st.columns(3)
 with v1:
-    st.image(gray, caption="Grayscale Input", use_container_width=True)
+    st.image(gray, caption="Grayscale Input", width="stretch")
 with v2:
-    st.image(edge_map, caption="Candidate Edge Map (Canny)", use_container_width=True)
+    st.image(edge_map, caption="Candidate Edge Map (Canny)", width="stretch")
 with v3:
     st.image(
         contours["overlay_rgb"],
         caption="Candidate Contours & Top-10 Bounding Boxes",
-        use_container_width=True,
+        width="stretch",
     )
     st.download_button(
         "Download Contour Overlay PNG",
         data=image_to_png_bytes(contours["overlay_rgb"]),
-        file_name=f"candidate_contours_{meta['filename']}.png",
+        file_name=f"candidate_contours_{Path(str(meta['filename'])).stem}.png",
         mime="image/png",
-        use_container_width=True,
+        width="stretch",
     )
 
 m1, m2, m3, m4 = st.columns(4)
@@ -129,11 +131,11 @@ g5.metric("Correlation", f"{glcm['glcm_correlation']:.4f}")
 
 chart_l, chart_r = st.columns(2)
 with chart_l:
-    st.plotly_chart(plot_glcm_bars(glcm), use_container_width=True)
+    st.plotly_chart(plot_glcm_bars(glcm), width="stretch")
 with chart_r:
     st.plotly_chart(
         plot_orientation_polar(orient["bin_centers_deg"], orient["weights"]),
-        use_container_width=True,
+        width="stretch",
     )
 
 # ---------------------------------------------------------------------------
@@ -142,7 +144,7 @@ with chart_r:
 st.markdown("### C. Additional Image Descriptors")
 d_left, d_right = st.columns([1.1, 1])
 with d_left:
-    st.plotly_chart(plot_intensity_histogram(gray, title="Grayscale Intensity Distribution"), use_container_width=True)
+    st.plotly_chart(plot_intensity_histogram(gray, title="Grayscale Intensity Distribution"), width="stretch")
 with d_right:
     desc_df = pd.DataFrame(
         [
@@ -153,7 +155,7 @@ with d_right:
             {"Descriptor": "Anisotropy Index", "Value": f"{orient['anisotropy_index']:.4f}", "Note": "1 − normalized orientation entropy"},
         ]
     )
-    st.dataframe(desc_df, hide_index=True, use_container_width=True)
+    st.dataframe(desc_df, hide_index=True, width="stretch")
 
 # ---------------------------------------------------------------------------
 # Explanations

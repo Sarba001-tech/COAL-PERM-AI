@@ -121,7 +121,7 @@ with tab_predict:
                     c1.metric("Predicted Permeability (m²)", f"{perm_m2:.4e} m²")
                     c2.metric("Equivalent Permeability (mD)", f"{perm_md:.4g} mD")
                     st.caption("Extracted input features used by the model:")
-                    st.dataframe(pd.DataFrame([feats]), hide_index=True, use_container_width=True)
+                    st.dataframe(pd.DataFrame([feats]), hide_index=True, width="stretch")
                 except (ImageLoadError, ValueError) as exc:
                     st.error(str(exc))
         else:
@@ -264,9 +264,9 @@ if tab_train is not None:
                             f"(saved to `{cfg.model_path}`)."
                         )
                         comp_df = run_out["comparison_df"]
-                        st.dataframe(comp_df, use_container_width=True, hide_index=True)
+                        st.dataframe(comp_df, width="stretch", hide_index=True)
 
-                        st.plotly_chart(plot_model_comparison(comp_df, "rmse_model_space"), use_container_width=True)
+                        st.plotly_chart(plot_model_comparison(comp_df, "rmse_model_space"), width="stretch")
 
                         best_preds = run_out["metadata"]["test_predictions"]
                         pc1, pc2 = st.columns(2)
@@ -279,14 +279,14 @@ if tab_train is not None:
                                     unit_label="m²",
                                     log_scale=use_log10,
                                 ),
-                                use_container_width=True,
+                                width="stretch",
                             )
                         with pc2:
                             res_key = "residuals_model_space" if use_log10 else "residuals_raw"
                             unit_lbl = "log10(m²)" if use_log10 else "m²"
                             st.plotly_chart(
                                 plot_residuals(best_preds[res_key], unit_label=unit_lbl),
-                                use_container_width=True,
+                                width="stretch",
                             )
                     except Exception as exc:
                         st.error(f"Model training failed: {exc}")

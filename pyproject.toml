@@ -1,0 +1,21 @@
+[project]
+name = "coalperm-ai"
+version = "1.0.0"
+description = "Explainable Ensemble ML for Rock Mass Permeability Prediction in Coalfields"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = [".git", ".venv", "__pycache__", "models", "reports"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v"

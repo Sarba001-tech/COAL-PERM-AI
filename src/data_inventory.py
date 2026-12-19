@@ -14,10 +14,13 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple, Union
 
 import pandas as pd
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from src.config import MANIFEST_COLUMNS, SUPPORTED_IMAGE_EXTENSIONS
 from src.feature_extraction import infer_sample_id
+from src.logging_utils import get_logger
+
+_logger = get_logger(__name__)
 
 
 def discover_image_files(
@@ -182,21 +185,23 @@ def get_or_create_thumbnail(
             try:
                 with Image.open(cache_file) as cached:
                     return cached.convert("RGB").copy()
-            except Exception:
-                pass
+            except Exception as exc:
+                _logger.debug("Rebuilding invalid thumbnail cache %s: %s", cache_file, exc)
 
     try:
         with Image.open(p) as img:
-            rgb = img.convert("RGB") if img.mode not in ("RGB", "L") else img.copy()
+            oriented = ImageOps.exif_transpose(img)
+            rgb = oriented.convert("RGB") if oriented.mode not in ("RGB", "L") else oriented.copy()
             if rgb.mode == "L":
                 rgb = rgb.convert("RGB")
             rgb.thumbnail(size, Image.Resampling.LANCZOS)
             if cache_file is not None:
                 try:
                     rgb.save(cache_file, format="JPEG", quality=85)
-                except OSError:
-                    pass
+                except OSError as exc:
+                    _logger.debug("Could not write thumbnail cache %s: %s", cache_file, exc)
             return rgb
-    except Exception:
+    except Exception as exc:
+        _logger.warning("Failed to create thumbnail for %s: %s", p, exc)
         return None
 

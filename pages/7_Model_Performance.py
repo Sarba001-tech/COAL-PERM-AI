@@ -89,14 +89,14 @@ comp_records = metadata.get("model_comparison", [])
 if comp_records:
     st.markdown("### Ensemble Model Comparison")
     comp_df = pd.DataFrame(comp_records)
-    st.dataframe(comp_df, use_container_width=True, hide_index=True)
+    st.dataframe(comp_df, width="stretch", hide_index=True)
 
     metric_pick = st.selectbox(
         "Comparison metric",
         options=["rmse_model_space", "mae_model_space", "r2_model_space", "rmse_physical", "mae_physical"],
         index=0,
     )
-    st.plotly_chart(plot_model_comparison(comp_df, metric_col=metric_pick), use_container_width=True)
+    st.plotly_chart(plot_model_comparison(comp_df, metric_col=metric_pick), width="stretch")
 
 # ---------------------------------------------------------------------------
 # Actual vs Predicted & Residuals
@@ -113,13 +113,13 @@ if preds and preds.get("y_true_raw") and preds.get("y_pred_raw"):
                 unit_label="m²",
                 log_scale=log10_flag,
             ),
-            use_container_width=True,
+            width="stretch",
         )
     with p2:
         res_vals = preds.get("residuals_model_space" if log10_flag else "residuals_raw", [])
         st.plotly_chart(
             plot_residuals(res_vals, unit_label=unit_space),
-            use_container_width=True,
+            width="stretch",
         )
 
 # ---------------------------------------------------------------------------
@@ -127,7 +127,7 @@ if preds and preds.get("y_true_raw") and preds.get("y_pred_raw"):
 # ---------------------------------------------------------------------------
 fi_map = metadata.get("feature_importances", {})
 if fi_map:
-    st.plotly_chart(plot_feature_importance(fi_map), use_container_width=True)
+    st.plotly_chart(plot_feature_importance(fi_map), width="stretch")
 
 # ---------------------------------------------------------------------------
 # Export Report

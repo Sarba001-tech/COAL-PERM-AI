@@ -8,6 +8,7 @@ from typing import Optional
 
 import streamlit as st
 
+from src import __version__
 from src.config import LOGO_PATH, PALETTE, get_config
 
 
@@ -242,6 +243,30 @@ def apply_global_style() -> None:
             color: {PALETTE["accent_secondary"]};
         }}
 
+        /* Card hover refinement */
+        .cp-card:hover {{
+            border-color: rgba(56,189,248,0.45);
+        }}
+
+        /* Tabs & Expanders */
+        button[data-baseweb="tab"] {{
+            color: {PALETTE["muted"]};
+            font-weight: 600;
+        }}
+        button[data-baseweb="tab"][aria-selected="true"] {{
+            color: {PALETTE["accent"]};
+        }}
+        div[data-testid="stExpander"] {{
+            background: rgba(23,35,56,0.55);
+            border: 1px solid {PALETTE["border"]};
+            border-radius: 12px;
+        }}
+        div[data-testid="stDataFrame"] {{
+            border: 1px solid {PALETTE["border"]};
+            border-radius: 10px;
+            overflow: hidden;
+        }}
+
         /* Native Streamlit metric refinement */
         div[data-testid="stMetric"] {{
             background: {PALETTE["card"]};
@@ -307,6 +332,7 @@ def render_sidebar() -> None:
             "matched permeability labels. Image descriptors are never presented as "
             "direct physical permeability measurements."
         )
+        st.caption(f"CoalPerm AI v{__version__} · B.Tech Final-Year Research Project")
 
 
 def init_page(page_title: str, page_icon: str = "🪨") -> None:

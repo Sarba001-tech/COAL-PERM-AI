@@ -112,24 +112,24 @@ render_scientific_notice(
 st.markdown("### Quick Navigation")
 q1, q2, q3, q4 = st.columns(4)
 with q1:
-    if st.button("Dataset Explorer", use_container_width=True):
+    if st.button("Dataset Explorer", width="stretch"):
         st.switch_page("pages/1_Dataset_Explorer.py")
-    if st.button("Permeability Prediction", use_container_width=True):
+    if st.button("Permeability Prediction", width="stretch"):
         st.switch_page("pages/5_Permeability_Prediction.py")
 with q2:
-    if st.button("Image Analysis", use_container_width=True):
+    if st.button("Image Analysis", width="stretch"):
         st.switch_page("pages/2_Image_Analysis.py")
-    if st.button("Explainable AI (SHAP)", use_container_width=True):
+    if st.button("Explainable AI (SHAP)", width="stretch"):
         st.switch_page("pages/6_Explainable_AI.py")
 with q3:
-    if st.button("Fracture & Texture Analysis", use_container_width=True):
+    if st.button("Fracture & Texture Analysis", width="stretch"):
         st.switch_page("pages/3_Fracture_Texture_Analysis.py")
-    if st.button("Model Performance", use_container_width=True):
+    if st.button("Model Performance", width="stretch"):
         st.switch_page("pages/7_Model_Performance.py")
 with q4:
-    if st.button("Feature Extraction", use_container_width=True):
+    if st.button("Feature Extraction", width="stretch"):
         st.switch_page("pages/4_Feature_Extraction.py")
-    if st.button("About the Project", use_container_width=True):
+    if st.button("About the Project", width="stretch"):
         st.switch_page("pages/8_About.py")
 
 st.markdown("---")

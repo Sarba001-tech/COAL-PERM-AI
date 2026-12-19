@@ -346,22 +346,22 @@ def make_shap_beeswarm_figure(
     """Render a dark-themed SHAP beeswarm summary plot using Matplotlib."""
     import shap
 
-    plt.style.use("dark_background")
-    fig = plt.figure(figsize=(8.2, max(4.2, min(len(X_df.columns), max_display) * 0.45 + 1.2)))
-    fig.patch.set_facecolor(PALETTE["card"])
-    shap.summary_plot(
-        shap_values,
-        X_df,
-        max_display=max_display,
-        show=False,
-        plot_size=None,
-    )
-    ax = plt.gca()
-    ax.set_facecolor(PALETTE["bg_secondary"])
-    ax.tick_params(colors=PALETTE["text"])
-    ax.xaxis.label.set_color(PALETTE["text"])
-    ax.yaxis.label.set_color(PALETTE["text"])
-    plt.title("SHAP Summary Plot (Feature Impact Distribution)", color=PALETTE["text"], fontsize=12, pad=12)
-    plt.tight_layout()
+    with plt.style.context("dark_background"):
+        fig = plt.figure(figsize=(8.2, max(4.2, min(len(X_df.columns), max_display) * 0.45 + 1.2)))
+        fig.patch.set_facecolor(PALETTE["card"])
+        shap.summary_plot(
+            shap_values,
+            X_df,
+            max_display=max_display,
+            show=False,
+            plot_size=None,
+        )
+        ax = plt.gca()
+        ax.set_facecolor(PALETTE["bg_secondary"])
+        ax.tick_params(colors=PALETTE["text"])
+        ax.xaxis.label.set_color(PALETTE["text"])
+        ax.yaxis.label.set_color(PALETTE["text"])
+        plt.title("SHAP Summary Plot (Feature Impact Distribution)", color=PALETTE["text"], fontsize=12, pad=12)
+        plt.tight_layout()
     return fig
 

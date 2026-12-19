@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import math
+from pathlib import Path
+
 import streamlit as st
 
 from src.config import STREAMLIT_UPLOAD_TYPES, get_config
@@ -163,52 +166,53 @@ m4.metric("Format", str(meta["format"]))
 # ---------------------------------------------------------------------------
 # Side-by-Side Visualizations + Downloads
 # ---------------------------------------------------------------------------
+file_stem = Path(str(meta["filename"])).stem
 st.markdown("### Visual Comparison")
 r1c1, r1c2, r1c3 = st.columns(3)
 with r1c1:
-    st.image(display_orig, caption="Original Image", use_container_width=True)
+    st.image(display_orig, caption="Original Image", width="stretch")
 with r1c2:
-    st.image(gray_raw, caption="Grayscale Image", use_container_width=True)
+    st.image(gray_raw, caption="Grayscale Image", width="stretch")
     st.download_button(
         "Download Grayscale PNG",
         data=image_to_png_bytes(gray_raw),
-        file_name=f"grayscale_{meta['filename']}.png",
+        file_name=f"grayscale_{file_stem}.png",
         mime="image/png",
-        use_container_width=True,
+        width="stretch",
     )
 with r1c3:
-    st.image(enhanced, caption="Enhanced / Preprocessed Image", use_container_width=True)
+    st.image(enhanced, caption="Enhanced / Preprocessed Image", width="stretch")
     st.download_button(
         "Download Enhanced PNG",
         data=image_to_png_bytes(enhanced),
-        file_name=f"enhanced_{meta['filename']}.png",
+        file_name=f"enhanced_{file_stem}.png",
         mime="image/png",
-        use_container_width=True,
+        width="stretch",
     )
 
 r2c1, r2c2 = st.columns(2)
 with r2c1:
-    st.image(edges, caption=f"Edge Detection ({edge_method.upper()})", use_container_width=True)
+    st.image(edges, caption=f"Edge Detection ({edge_method.upper()})", width="stretch")
     st.download_button(
         "Download Edge Map PNG",
         data=image_to_png_bytes(edges),
-        file_name=f"edges_{edge_method}_{meta['filename']}.png",
+        file_name=f"edges_{edge_method}_{file_stem}.png",
         mime="image/png",
-        use_container_width=True,
+        width="stretch",
     )
 with r2c2:
     t_caption = (
         f"Thresholded ({thresh_method.upper()}, T={used_thresh:.1f})"
-        if used_thresh == used_thresh
+        if not math.isnan(used_thresh)
         else f"Thresholded ({thresh_method.upper()})"
     )
-    st.image(thresholded, caption=t_caption, use_container_width=True)
+    st.image(thresholded, caption=t_caption, width="stretch")
     st.download_button(
         "Download Thresholded PNG",
         data=image_to_png_bytes(thresholded),
-        file_name=f"threshold_{thresh_method}_{meta['filename']}.png",
+        file_name=f"threshold_{thresh_method}_{file_stem}.png",
         mime="image/png",
-        use_container_width=True,
+        width="stretch",
     )
 
 # ---------------------------------------------------------------------------
@@ -224,6 +228,6 @@ s5.metric("Dark Pixel Fraction", f"{stats['dark_pixel_fraction']:.4f}")
 
 st.plotly_chart(
     plot_intensity_histogram(enhanced, title="Preprocessed Grayscale Intensity Histogram"),
-    use_container_width=True,
+    width="stretch",
 )
 

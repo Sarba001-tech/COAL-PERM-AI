@@ -14,7 +14,7 @@ from src.explainability import (
     generate_local_narrative,
 )
 from src.feature_extraction import extract_features_from_bytes
-from src.image_processing import ImageLoadError
+from src.image_processing import ImageLoadError, load_image_from_bytes, resize_max_dim
 from src.prediction import load_model_bundle
 from src.ui import (
     init_page,
@@ -73,61 +73,74 @@ unit_lbl = "log10(m²)" if log10_flag else "m²"
 
 st.success(f"Loaded model for SHAP explanation: **{bundle.get('model_name')}**")
 
-# ---------------------------------------------------------------------------
-# A. Global SHAP Analysis (using saved reference matrix from training)
-# ---------------------------------------------------------------------------
-st.markdown("### A. Global SHAP Feature Importance & Summary")
-bg_X = bundle.get("background_X")
-if bg_X is not None and len(bg_X) > 0:
-    X_bg_df = pd.DataFrame(bg_X, columns=feat_cols)
-    if st.button("Compute Global SHAP Summary", type="primary"):
-        with st.spinner("Running SHAP TreeExplainer..."):
-            try:
-                exp = compute_shap_explanation(bundle, X_bg_df)
-                st.plotly_chart(plot_shap_bar(exp["importance_df"]), use_container_width=True)
-                fig = make_shap_beeswarm_figure(exp["shap_values"], exp["X_df"])
-                st.pyplot(fig, use_container_width=True)
-                plt.close(fig)
-            except Exception as exc:
-                st.error(f"Could not compute global SHAP explanation: {exc}")
-else:
-    st.info("No background reference samples were stored inside the model bundle.")
-
-st.markdown("---")
+tab_global, tab_local = st.tabs(["Global SHAP Analysis", "Individual Prediction Explanation"])
 
 # ---------------------------------------------------------------------------
-# B. Local Explanation for an Individual Prediction
+# Tab 1: Global SHAP Analysis (using saved reference matrix from training)
 # ---------------------------------------------------------------------------
-st.markdown("### B. Explain an Individual Prediction")
-img_up = st.file_uploader(
-    "Upload a rock/coal image to explain its model output",
-    type=STREAMLIT_UPLOAD_TYPES,
-)
-if img_up is not None and st.button("Explain Uploaded Image"):
-    try:
-        img_up.seek(0)
-        feats = extract_features_from_bytes(img_up.read(), filename=img_up.name)
-        row_df = pd.DataFrame([{c: feats[c] for c in feat_cols}])
-        with st.spinner("Computing local SHAP contributions..."):
-            local_exp = compute_shap_explanation(bundle, row_df)
-        shap_row = local_exp["shap_values"][0]
-        human_labels = [FEATURE_HUMAN_LABELS.get(c, c) for c in feat_cols]
+with tab_global:
+    bg_X = bundle.get("background_X")
+    if bg_X is not None and len(bg_X) > 0:
+        X_bg_df = pd.DataFrame(bg_X, columns=feat_cols)
+        if st.button("Compute Global SHAP Summary", type="primary"):
+            with st.spinner("Running SHAP TreeExplainer..."):
+                try:
+                    exp = compute_shap_explanation(bundle, X_bg_df)
+                    st.session_state["global_shap_exp"] = exp
+                except Exception as exc:
+                    st.error(f"Could not compute global SHAP explanation: {exc}")
 
-        st.plotly_chart(
-            plot_shap_local_contributions(
-                human_labels,
-                shap_row,
-                title=f"Local SHAP Contributions — {img_up.name}",
-                unit_label=unit_lbl,
-            ),
-            use_container_width=True,
-        )
+        saved_exp = st.session_state.get("global_shap_exp")
+        if saved_exp is not None:
+            st.plotly_chart(plot_shap_bar(saved_exp["importance_df"]), width="stretch")
+            fig = make_shap_beeswarm_figure(saved_exp["shap_values"], saved_exp["X_df"])
+            st.pyplot(fig, width="stretch")
+            plt.close(fig)
+    else:
+        st.info("No background reference samples were stored inside the model bundle.")
 
-        st.markdown("#### Plain-Language Contribution Summary")
-        for sentence in generate_local_narrative(feat_cols, shap_row, log10_transformed=log10_flag, top_k=5):
-            st.markdown(f"- {sentence}")
-    except (ImageLoadError, ValueError) as exc:
-        st.error(str(exc))
-    except Exception as exc:
-        st.error(f"Failed to compute local SHAP explanation: {exc}")
+# ---------------------------------------------------------------------------
+# Tab 2: Local Explanation for an Individual Prediction
+# ---------------------------------------------------------------------------
+with tab_local:
+    img_up = st.file_uploader(
+        "Upload a rock/coal image to explain its model output",
+        type=STREAMLIT_UPLOAD_TYPES,
+    )
+    if img_up is not None:
+        try:
+            img_up.seek(0)
+            raw_bytes = img_up.read()
+            rgb_preview, _ = load_image_from_bytes(raw_bytes, filename=img_up.name)
+            st.image(
+                resize_max_dim(rgb_preview, max_dim=min(512, cfg.max_preview_dim)),
+                caption=f"Uploaded image: {img_up.name}",
+                width=360,
+            )
+            if st.button("Explain Uploaded Image", type="primary"):
+                feats = extract_features_from_bytes(raw_bytes, filename=img_up.name)
+                row_df = pd.DataFrame([{c: feats[c] for c in feat_cols}])
+                with st.spinner("Computing local SHAP contributions..."):
+                    local_exp = compute_shap_explanation(bundle, row_df)
+                shap_row = local_exp["shap_values"][0]
+                human_labels = [FEATURE_HUMAN_LABELS.get(c, c) for c in feat_cols]
 
+                st.plotly_chart(
+                    plot_shap_local_contributions(
+                        human_labels,
+                        shap_row,
+                        title=f"Local SHAP Contributions — {img_up.name}",
+                        unit_label=unit_lbl,
+                    ),
+                    width="stretch",
+                )
+
+                st.markdown("#### Plain-Language Contribution Summary")
+                for sentence in generate_local_narrative(
+                    feat_cols, shap_row, log10_transformed=log10_flag, top_k=5
+                ):
+                    st.markdown(f"- {sentence}")
+        except (ImageLoadError, ValueError) as exc:
+            st.error(str(exc))
+        except Exception as exc:
+            st.error(f"Failed to compute local SHAP explanation: {exc}")

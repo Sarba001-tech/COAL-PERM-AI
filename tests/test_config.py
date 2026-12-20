@@ -14,14 +14,19 @@ class TestConfig(unittest.TestCase):
     """Verify local/cloud mode resolution and canonical schema definitions."""
 
     def test_local_mode_exposes_data_paths(self) -> None:
-        with patch.dict(os.environ, {"COALPERM_ENV": "local", "COALPERM_DATA_DIR": r"D:\TestCoalPermData"}, clear=False):
+        data_root = Path("test_coalperm_data")
+        with patch.dict(
+            os.environ,
+            {"COALPERM_ENV": "local", "COALPERM_DATA_DIR": str(data_root)},
+            clear=False,
+        ):
             cfg = get_config(force_reload=True)
             self.assertTrue(cfg.is_local)
             self.assertFalse(cfg.is_cloud)
-            self.assertEqual(cfg.data_dir, Path(r"D:\TestCoalPermData"))
-            self.assertEqual(cfg.manifest_path, Path(r"D:\TestCoalPermData\processed\manifest.csv"))
-            self.assertEqual(cfg.features_path, Path(r"D:\TestCoalPermData\processed\features.csv"))
-            self.assertEqual(cfg.labels_path, Path(r"D:\TestCoalPermData\labels\permeability_labels.csv"))
+            self.assertEqual(cfg.data_dir, data_root)
+            self.assertEqual(cfg.manifest_path, data_root / "processed" / "manifest.csv")
+            self.assertEqual(cfg.features_path, data_root / "processed" / "features.csv")
+            self.assertEqual(cfg.labels_path, data_root / "labels" / "permeability_labels.csv")
 
     def test_cloud_mode_disables_local_paths(self) -> None:
         with patch.dict(os.environ, {"COALPERM_ENV": "cloud"}, clear=False):

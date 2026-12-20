@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -30,7 +31,7 @@ class TestFeatureExtraction(unittest.TestCase):
     """Verify canonical descriptor schema, batch error handling, and label checks."""
 
     def test_infer_sample_id(self) -> None:
-        self.assertEqual(infer_sample_id(r"D:\data\CORE_007\slice_01.png"), "CORE_007")
+        self.assertEqual(infer_sample_id(Path("data") / "CORE_007" / "slice_01.png"), "CORE_007")
         self.assertEqual(infer_sample_id("coal_piece_03.png"), "coal_piece_03")
 
     def test_extract_features_schema(self) -> None:
